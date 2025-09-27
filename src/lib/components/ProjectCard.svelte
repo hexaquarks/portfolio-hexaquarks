@@ -13,6 +13,7 @@
     const dispatch = createEventDispatcher<{
         preview: { src: string; alt: string };
     }>();
+
     function openPreview() {
         if (project.cover)
             dispatch("preview", {

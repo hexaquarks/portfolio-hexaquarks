@@ -36,8 +36,8 @@
         role="dialog"
         aria-modal="true"
         aria-label="Image preview"
-        on:click={close}
         transition:fade={{ duration: 150 }}
+        on:click={close}
     >
         <div
             class="relative max-h-[85vh] max-w-[95vw] outline-none"

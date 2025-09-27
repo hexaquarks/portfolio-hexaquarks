@@ -1,4 +1,4 @@
-export type PMeta = {
+export type ProjectMetadata = {
     title: string;
     date?: string;
     tags?: string[];
@@ -9,7 +9,7 @@ export type PMeta = {
     site?: string;       // Live/demo URL
 };
 
-export type Project = PMeta & {
+export type Project = ProjectMetadata & {
     slug: string;
     /** normalized cover path (may be undefined) */
     cover?: string;
