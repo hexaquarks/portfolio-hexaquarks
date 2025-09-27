@@ -40,11 +40,10 @@
         (expanded = { ...expanded, [slug]: !expanded[slug] });
     const descId = (slug: string) => `desc-${slug}`;
 
-    // fullscreen preview state
+    // fullscreen preview
     let previewOpen = false;
     let previewSrc: string | null = null;
     let previewAlt = "";
-
     function openPreview(src: string, alt: string) {
         previewSrc = src;
         previewAlt = alt || "Preview";
@@ -58,7 +57,6 @@
         previewAlt = "";
         if (typeof document !== "undefined") document.body.style.overflow = "";
     }
-
     function onWindowKey(e: KeyboardEvent) {
         if (previewOpen && e.key === "Escape") closePreview();
     }
@@ -92,9 +90,8 @@
             <p class="leading-7 text-zinc-300">
                 I’m a software engineering generalist, curious about every layer
                 of the stack. I love thoughtful architecture and performance you
-                can feel. I still code after hours for the joy of it. I'm a
-                clean code adocate, because empathy scales well in any code
-                base.
+                can feel. I still code after hours for the joy of it. I’m a
+                clean-code advocate, because empathy scales in any codebase.
             </p>
         </div>
 
@@ -108,33 +105,63 @@
                     class="group rounded-2xl border border-white/10 bg-zinc-900/60 p-4 transition-all duration-200 hover:border-white/20 hover:bg-zinc-900 hover:-translate-y-0.5 hover:shadow-xl"
                 >
                     <div class="flex flex-col sm:flex-row items-stretch gap-4">
-                        <!-- LEFT: toggle button covers title/date/desc/tags -->
+                        <!-- LEFT column -->
                         <div class="min-w-0 flex-1">
+                            <!-- Title row with MOBILE actions next to title -->
+                            <div class="flex items-start gap-3">
+                                <h3
+                                    class="text-xl font-semibold leading-tight truncate flex-1"
+                                >
+                                    {p.title}
+                                </h3>
+
+                                <!-- mobile actions: icon + tiny label pills (visible < sm) -->
+                                <div
+                                    class="ml-2 flex items-center gap-2 sm:hidden"
+                                >
+                                    {#if p.repo}
+                                        <a
+                                            href={p.repo}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:border-white/25 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/20"
+                                        >
+                                            <GithubSolid class="w-3.5 h-3.5" />
+                                            <span>GitHub</span>
+                                        </a>
+                                    {/if}
+                                    {#if p.site}
+                                        <a
+                                            href={p.site}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:border-white/25 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/20"
+                                        >
+                                            <LinkOutline class="w-3.5 h-3.5" />
+                                            <span>Live</span>
+                                        </a>
+                                    {/if}
+                                </div>
+                            </div>
+
+                            {#if p.date}
+                                <div class="mt-0.5 text-sm text-zinc-500">
+                                    {p.date}
+                                </div>
+                            {/if}
+
+                            <!-- Toggle button (covers description + tags) -->
                             <button
                                 type="button"
-                                class="w-full text-left appearance-none bg-transparent p-0 outline-none cursor-pointer"
+                                class="mt-2 w-full text-left appearance-none bg-transparent p-0 outline-none cursor-pointer"
                                 aria-expanded={!!expanded[p.slug]}
                                 aria-controls={descId(p.slug)}
                                 on:click={() => toggle(p.slug)}
                             >
-                                <div class="flex items-start gap-3">
-                                    <h3
-                                        class="text-base font-semibold leading-tight truncate"
-                                    >
-                                        {p.title}
-                                    </h3>
-                                </div>
-
-                                {#if p.date}
-                                    <div class="mt-0.5 text-xs text-zinc-500">
-                                        {p.date}
-                                    </div>
-                                {/if}
-
                                 {#if p.excerpt}
                                     <div
                                         id={descId(p.slug)}
-                                        class="mt-2 relative overflow-hidden transition-[max-height] duration-500 ease-in-out"
+                                        class="relative overflow-hidden transition-[max-height] duration-500 ease-in-out"
                                         style:max-height={expanded[p.slug]
                                             ? "14rem"
                                             : "4.25rem"}
@@ -190,9 +217,9 @@
                             </div>
                         {/if}
 
-                        <!-- ACTIONS -->
+                        <!-- DESKTOP actions (icon-only stack on the right) -->
                         <div
-                            class="sm:ml-0 flex items-start gap-2 sm:flex-col sm:items-end"
+                            class="hidden sm:flex sm:flex-col sm:items-end gap-2"
                         >
                             {#if p.repo}
                                 <a
@@ -200,9 +227,9 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="GitHub"
-                                    class="inline-flex w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-1 py-1 text-xs text-zinc-200 transition hover:border-white/20 hover:bg-white/10 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white/20"
+                                    class="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-200 hover:border-white/20 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/20"
                                 >
-                                    <GithubSolid />
+                                    <GithubSolid class="w-4 h-4" />
                                 </a>
                             {/if}
                             {#if p.site}
@@ -211,9 +238,9 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="Open project"
-                                    class="inline-flex w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-1 py-1 text-xs text-zinc-200 transition hover:border-white/20 hover:bg-white/10 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white/20"
+                                    class="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-200 hover:border-white/20 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/20"
                                 >
-                                    <LinkOutline />
+                                    <LinkOutline class="w-4 h-4" />
                                 </a>
                             {/if}
                         </div>
