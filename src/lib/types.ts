@@ -1,0 +1,16 @@
+export type PMeta = {
+    title: string;
+    date?: string;
+    tags?: string[];
+    excerpt?: string;
+    cover?: string;      // 'file.png' OR '/gifs/file.gif'
+    cover_gif?: string;  // legacy
+    repo?: string;       // GitHub URL
+    site?: string;       // Live/demo URL
+};
+
+export type Project = PMeta & {
+    slug: string;
+    /** normalized cover path (may be undefined) */
+    cover?: string;
+};
