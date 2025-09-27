@@ -1,5 +1,6 @@
 <script lang="ts">
     import { GithubSolid, LinkOutline } from "flowbite-svelte-icons";
+    import { fade, scale } from "svelte/transition";
 
     // Load markdown files (mdsvex front-matter under `metadata`)
     const modules = import.meta.glob("/src/lib/content/projects/*.md", {
@@ -15,8 +16,8 @@
         excerpt?: string;
         cover?: string; // 'file.png' OR '/gifs/file.gif'
         cover_gif?: string; // legacy
-        repo?: string; // GitHub URL
-        site?: string; // Live/demo URL
+        repo?: string;
+        site?: string;
     };
 
     const projects = Object.entries(modules)
@@ -33,13 +34,37 @@
         })
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
-    // accessible expand state per card
+    // expand state per card
     let expanded: Record<string, boolean> = {};
     const toggle = (slug: string) =>
         (expanded = { ...expanded, [slug]: !expanded[slug] });
-
     const descId = (slug: string) => `desc-${slug}`;
+
+    // fullscreen preview state
+    let previewOpen = false;
+    let previewSrc: string | null = null;
+    let previewAlt = "";
+
+    function openPreview(src: string, alt: string) {
+        previewSrc = src;
+        previewAlt = alt || "Preview";
+        previewOpen = true;
+        if (typeof document !== "undefined")
+            document.body.style.overflow = "hidden";
+    }
+    function closePreview() {
+        previewOpen = false;
+        previewSrc = null;
+        previewAlt = "";
+        if (typeof document !== "undefined") document.body.style.overflow = "";
+    }
+
+    function onWindowKey(e: KeyboardEvent) {
+        if (previewOpen && e.key === "Escape") closePreview();
+    }
 </script>
+
+<svelte:window on:keydown={onWindowKey} />
 
 <div class="min-h-screen bg-black text-zinc-100">
     <div class="mx-auto max-w-2xl px-4 pt-12 pb-20">
@@ -80,8 +105,7 @@
         <section class="mt-6 space-y-4">
             {#each projects as p}
                 <article
-                    class="group rounded-2xl border border-white/10 bg-zinc-900/60 p-4 transition-all duration-200
-                 hover:border-white/20 hover:bg-zinc-900 hover:-translate-y-0.5 hover:shadow-xl"
+                    class="group rounded-2xl border border-white/10 bg-zinc-900/60 p-4 transition-all duration-200 hover:border-white/20 hover:bg-zinc-900 hover:-translate-y-0.5 hover:shadow-xl"
                 >
                     <div class="flex flex-col sm:flex-row items-stretch gap-4">
                         <!-- LEFT: toggle button covers title/date/desc/tags -->
@@ -138,23 +162,31 @@
                             </button>
                         </div>
 
-                        <!-- RIGHT: thumbnail (not part of toggle) -->
+                        <!-- RIGHT: thumbnail (click to open fullscreen preview) -->
                         {#if p.cover}
                             <div class="sm:ml-2 w-full sm:w-44">
-                                <div
-                                    class="relative aspect-[4/3] overflow-hidden rounded-xl bg-black/20"
+                                <button
+                                    type="button"
+                                    class="block w-full cursor-zoom-in"
+                                    aria-label="Open image preview"
+                                    on:click={() =>
+                                        openPreview(p.cover!, p.title ?? "")}
                                 >
-                                    <img
-                                        src={p.cover}
-                                        alt={p.title ?? ""}
-                                        class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-                                        loading="lazy"
-                                    />
                                     <div
-                                        class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                        style="background: radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,0.08), transparent 60%);"
-                                    ></div>
-                                </div>
+                                        class="relative aspect-[4/3] overflow-hidden rounded-xl bg-black/20"
+                                    >
+                                        <img
+                                            src={p.cover}
+                                            alt={p.title ?? ""}
+                                            class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                                            loading="lazy"
+                                        />
+                                        <div
+                                            class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                            style="background: radial-gradient(120% 80% at 100% 0%, rgba(255,255,255,0.08), transparent 60%);"
+                                        />
+                                    </div>
+                                </button>
                             </div>
                         {/if}
 
@@ -168,23 +200,18 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="GitHub"
-                                    class="inline-flex w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5
-                         px-1 py-1 text-xs text-zinc-200 transition
-                         hover:border-white/20 hover:bg-white/10 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white/20"
+                                    class="inline-flex w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-1 py-1 text-xs text-zinc-200 transition hover:border-white/20 hover:bg-white/10 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white/20"
                                 >
                                     <GithubSolid />
                                 </a>
                             {/if}
-
                             {#if p.site}
                                 <a
                                     href={p.site}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="Open project"
-                                    class="inline-flex w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5
-                         px-1 py-1 text-xs text-zinc-200 transition
-                         hover:border-white/20 hover:bg-white/10 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white/20"
+                                    class="inline-flex w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-1 py-1 text-xs text-zinc-200 transition hover:border-white/20 hover:bg-white/10 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-white/20"
                                 >
                                     <LinkOutline />
                                 </a>
@@ -196,6 +223,38 @@
         </section>
     </div>
 </div>
+
+<!-- Fullscreen image preview -->
+{#if previewOpen && previewSrc}
+    <div
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Image preview"
+        on:click={closePreview}
+        transition:fade={{ duration: 150 }}
+    >
+        <div
+            class="relative max-h-[85vh] max-w-[95vw] outline-none"
+            on:click|stopPropagation
+            transition:scale={{ duration: 150, start: 0.98 }}
+        >
+            <img
+                src={previewSrc}
+                alt={previewAlt}
+                class="max-h-[85vh] max-w-[95vw] object-contain rounded-xl shadow-2xl"
+            />
+            <button
+                type="button"
+                class="absolute -top-3 -right-3 h-9 w-9 rounded-full bg-white/90 text-black text-lg leading-none shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                aria-label="Close preview"
+                on:click={closePreview}
+            >
+                ×
+            </button>
+        </div>
+    </div>
+{/if}
 
 <style>
     /* multi-line ellipsis without the Tailwind line-clamp plugin */
