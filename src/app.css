@@ -1,11 +1,7 @@
 @import "tailwindcss";
 @plugin 'flowbite/plugin';
 
-/* optional theme tokens */
-@theme {
-  --color-primary-500: #fe795d;
-}
+@source "./**/*.{svelte,md,html,js,ts}";
 
-/* let Tailwind scan Flowbite packages */
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";

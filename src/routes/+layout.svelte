@@ -1,7 +1,9 @@
 <script>
-    let { children } = $props();
     import "../app.css";
-    // export const prerender = true; // full static site
+
+    let { children } = $props();
+
+    export const prerender = true; // full static site
 </script>
 
 <svelte:head>
