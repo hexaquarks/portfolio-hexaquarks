@@ -3,6 +3,8 @@
     import ProjectCard from "$lib/components/ProjectCard.svelte";
     import ImageLightbox from "$lib/components/ImageLightbox.svelte";
 
+    import { LinkedinSolid, GithubSolid } from "flowbite-svelte-icons";
+
     const profilePicture = "/profile-picture.jpeg";
     const projects = loadProjects();
 
@@ -21,11 +23,11 @@
 <div class="min-h-screen bg-black text-zinc-100">
     <div class="mx-auto max-w-2xl px-4 pt-12 pb-20">
         <!-- Profile picture -->
-        <div class="w-full text-center flex flex-col items-center mb-2 mt-2">
+        <div class="w-full text-center flex flex-col items-center mb-4 mt-6">
             <img
                 src={profilePicture}
                 alt=""
-                class="inline-block w-16 h-16 sm:w-32 sm:h-32 object-cover rounded-full"
+                class="inline-block w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-full"
             />
         </div>
 
@@ -37,9 +39,18 @@
             </p>
         </div>
 
+        <div class="flex flex-row gap-3 justify-center mt-4">
+            <a href="https://linkedin.com/in/mihail-anghelici" target="_blank">
+                <LinkedinSolid class="w-6 h-6" />
+            </a>
+            <a href="https://github.com/hexaquarks" target="_blank">
+                <GithubSolid class="w-6 h-6" />
+            </a>
+        </div>
+
         <!-- intro -->
         <div
-            class="mt-10 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 shadow-lg"
+            class="mt-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-7 shadow-lg"
         >
             <p class="leading-7 text-zinc-300">
                 I’m a software engineering generalist, curious about every layer
@@ -50,10 +61,10 @@
         </div>
 
         <!-- projects -->
-        <h2 class="mt-12 text-2xl font-semibold tracking-tight">Projects</h2>
-        <div class="mt-3 h-px w-full bg-white/10"></div>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight">Projects</h2>
+        <div class="mt-2 h-px w-full bg-white/10"></div>
 
-        <section class="mt-6 space-y-4">
+        <section class="mt-6 space-y-6">
             {#each projects as p}
                 <ProjectCard project={p} on:preview={onPreview} />
             {/each}
