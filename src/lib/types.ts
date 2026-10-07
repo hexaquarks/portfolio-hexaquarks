@@ -5,6 +5,7 @@ export type ProjectMetadata = {
     tags?: string[];
     excerpt?: string;
     cover?: string;      // 'file.png' OR '/gifs/file.gif'
+    cover_fit?: "cover" | "contain";
     cover_gif?: string;  // legacy
     repo?: string;       // GitHub URL
     site?: string;       // Live/demo URL

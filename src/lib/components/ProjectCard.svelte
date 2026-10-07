@@ -130,7 +130,11 @@
                         <img
                             src={project.cover}
                             alt={project.title ?? ""}
-                            class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                            class={`absolute inset-0 h-full w-full transition-transform duration-300 ${
+                                project.cover_fit === "contain"
+                                    ? "object-contain"
+                                    : "object-cover group-hover:scale-[1.04]"
+                            }`}
                             loading="lazy"
                         />
                         <div
