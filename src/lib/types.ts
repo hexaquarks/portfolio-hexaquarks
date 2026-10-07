@@ -1,6 +1,7 @@
 export type ProjectMetadata = {
     title: string;
     date?: string;
+    pinned?: boolean;
     tags?: string[];
     excerpt?: string;
     cover?: string;      // 'file.png' OR '/gifs/file.gif'
