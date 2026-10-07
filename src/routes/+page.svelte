@@ -53,10 +53,17 @@
             class="mt-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-7 shadow-lg"
         >
             <p class="leading-7 text-zinc-300">
-                I’m a software engineering generalist, curious about every layer
-                of the stack. I love thoughtful architecture and performance you
-                can feel. I still code after hours for the joy of it. I’m a
-                clean-code advocate, because empathy scales in any codebase.
+                Software engineer with a BSc in Physics and Computer Science from
+                McGill.
+            </p>
+            <p class="mt-4 leading-7 text-zinc-300">
+                I’ve built and maintained production software across several
+                systems, primarily in C++.
+            </p>
+            <p class="mt-4 leading-7 text-zinc-300">
+                Outside of work, I build side projects, usually around whatever
+                I’m curious about at the time. Lately that’s been developer tools,
+                AI agents, and agentic engineering.
             </p>
         </div>
 
