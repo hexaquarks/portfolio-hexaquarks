@@ -1,11 +1,12 @@
 import type { Project, ProjectMetadata } from "$lib/types";
+import { compareProjects } from "$lib/project-order";
 
 function normalizeCoverPath(cover?: string): string | undefined {
     if (!cover) return undefined;
     return cover.startsWith("/gifs/") ? cover : `/gifs/${cover.replace(/^\/+/, "")}`;
 }
 
-/** Load, normalize, and sort projects by date desc. */
+/** Load projects with pinned entries first, then newest first within each group. */
 export function loadProjects(): Project[] {
     const projects = import.meta.glob("/src/lib/content/projects/*.md", {
         eager: true
@@ -21,5 +22,5 @@ export function loadProjects(): Project[] {
                 cover: normalizeCoverPath(metadata.cover)
             };
         })
-        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        .sort(compareProjects);
 }
