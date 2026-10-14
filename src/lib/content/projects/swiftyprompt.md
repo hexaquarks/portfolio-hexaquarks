@@ -1,5 +1,5 @@
 ---
-title: Swiftyprompt
+title: swiftyprompt
 excerpt: A Neovim plugin for querying coding agents about visual selections, files, and LSP symbols, with inline responses and follow-up conversations.
 tags: [Lua, Neovim]
 cover: /gifs/swiftyprompt.gif

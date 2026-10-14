@@ -1,5 +1,5 @@
 ---
-title: Ecaterina's Portfolio
+title: ecaterinas-portfolio
 excerpt: Fully responsive personal portfolio for a client. She wanted a simple portfolio in order to attract new clients for her services as a private social worker.
 tags: [Typescript, React, MaterialUI]
 cover: /gifs/ecaterinas-portfolio.gif
