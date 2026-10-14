@@ -21,7 +21,7 @@
 </script>
 
 <div class="min-h-screen bg-black text-zinc-100">
-    <div class="mx-auto max-w-2xl px-4 pt-12 pb-20">
+    <div class="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-6">
         <!-- Profile picture -->
         <div class="w-full text-center flex flex-col items-center mb-4 mt-6">
             <img
@@ -50,7 +50,7 @@
 
         <!-- intro -->
         <div
-            class="mt-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-7 shadow-lg"
+            class="mt-8 rounded-2xl border border-white/5 bg-zinc-900/40 p-6 sm:p-7"
         >
             <p class="leading-7 text-zinc-300">
                 Software engineer with a BSc in Physics and Computer Science from
@@ -71,7 +71,7 @@
         <h2 class="mt-10 text-2xl font-semibold tracking-tight">Projects</h2>
         <div class="mt-2 h-px w-full bg-white/10"></div>
 
-        <section class="mt-6 space-y-6">
+        <section class="mt-6 space-y-4">
             {#each projects as p}
                 <ProjectCard project={p} on:preview={onPreview} />
             {/each}
