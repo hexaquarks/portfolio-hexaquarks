@@ -1,9 +1,11 @@
 <script>
     import "../app.css";
+    import SiteHeader from "$lib/components/SiteHeader.svelte";
+    import SiteNavigation from "$lib/components/SiteNavigation.svelte";
+    import { page } from "$app/state";
 
     let { children } = $props();
-
-    export const prerender = true; // full static site
+    const isArticle = $derived(page.route.id === "/blog/[slug]");
 </script>
 
 <svelte:head>
@@ -16,7 +18,24 @@
     />
 </svelte:head>
 
-{@render children()}
+<div class="min-h-screen bg-black text-zinc-100">
+    <div class="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-6">
+        {#if isArticle}
+            <header class="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+                <a href="/" class="!text-zinc-100 font-semibold">Mihail Anghelici</a>
+                <a href="/blog" class="text-sm">Blog</a>
+            </header>
+        {:else}
+            <SiteHeader />
+        {/if}
+        <main>
+            {@render children()}
+        </main>
+        <footer class="mt-12 border-t border-white/10 pt-6">
+            <SiteNavigation label="Footer navigation" />
+        </footer>
+    </div>
+</div>
 
 <style>
     /* tiny global baseline, but kept inside this component */
