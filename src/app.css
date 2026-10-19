@@ -1,7 +1,30 @@
 @import "tailwindcss";
 @plugin 'flowbite/plugin';
+@plugin '@tailwindcss/typography';
 
 @source "./**/*.{svelte,md,html,js,ts}";
 
 @source "../node_modules/flowbite-svelte/dist";
 @source "../node_modules/flowbite-svelte-icons/dist";
+
+a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+.blog-prose {
+    overflow-wrap: anywhere;
+}
+
+.blog-prose pre {
+    overflow-x: auto;
+}
+
+.blog-prose table {
+    display: block;
+    overflow-x: auto;
+}
+
+.blog-prose img {
+    border-radius: 0.75rem;
+}
