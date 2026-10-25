@@ -24,3 +24,6 @@ vite.config.ts.timestamp-*
 
 # Local, unpublished blog drafts
 /src/lib/content/blog/drafts/
+
+# Local agent instructions
+/AGENTS.md

@@ -49,10 +49,13 @@
                     Pinned
                 </span>
             {/if}
+            {#if project.in_development}
+                <span class="development-label">In Development</span>
+            {/if}
         </div>
 
         {#if project.date}
-            <div class="project-date">{project.date}</div>
+            <div class="project-date">{project.date.split("-").slice(0, 2).join("-")}</div>
         {/if}
 
         {#if project.excerpt}
@@ -150,16 +153,25 @@
         overflow-wrap: anywhere;
     }
 
-    .pinned-label {
+    .pinned-label,
+    .development-label {
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
         padding: 0.25rem 0.45rem;
         border-radius: 0.3rem;
-        background: var(--color-amber-300);
-        color: var(--color-zinc-950);
         font-size: 0.7rem;
         font-weight: 600;
+    }
+
+    .pinned-label {
+        background: var(--color-amber-300);
+        color: var(--color-zinc-950);
+    }
+
+    .development-label {
+        background: rgb(125 211 252 / 12%);
+        color: var(--color-sky-300);
     }
 
     .project-date {
