@@ -43,6 +43,7 @@
     <div class="project-content">
         <div class="project-heading">
             <h3>{project.title}</h3>
+
             {#if project.pinned === true}
                 <span class="pinned-label">
                     <ThumbtackSolid class="h-3 w-3" aria-hidden="true" />
@@ -52,6 +53,21 @@
             {#if project.in_development}
                 <span class="development-label">In Development</span>
             {/if}
+
+            <div class="project-links">
+                {#if project.repo}
+                    <a href={project.repo} target="_blank" rel="noopener noreferrer">
+                        <GithubSolid class="h-3.5 w-3.5" aria-hidden="true" />
+                        GitHub
+                    </a>
+                {/if}
+                {#if project.site}
+                    <a href={project.site} target="_blank" rel="noopener noreferrer">
+                        <LinkOutline class="h-3.5 w-3.5" aria-hidden="true" />
+                        Live
+                    </a>
+                {/if}
+            </div>
         </div>
 
         {#if project.date}
@@ -88,21 +104,6 @@
                 {/each}
             </ul>
         {/if}
-
-        <div class="project-links">
-            {#if project.repo}
-                <a href={project.repo} target="_blank" rel="noopener noreferrer">
-                    <GithubSolid class="h-3.5 w-3.5" aria-hidden="true" />
-                    GitHub
-                </a>
-            {/if}
-            {#if project.site}
-                <a href={project.site} target="_blank" rel="noopener noreferrer">
-                    <LinkOutline class="h-3.5 w-3.5" aria-hidden="true" />
-                    Live
-                </a>
-            {/if}
-        </div>
     </div>
 
     {#if project.cover}
@@ -218,16 +219,18 @@
     }
 
     .project-links {
+        margin-left: auto;
         display: flex;
-        gap: 1rem;
-        margin-top: 0.875rem;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
     }
 
     .project-links a {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        color: var(--color-zinc-400);
+        color: var(--color-zinc-300);
         font-size: 0.75rem;
     }
 
