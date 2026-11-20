@@ -6,7 +6,7 @@ function normalizeCoverPath(cover?: string): string | undefined {
     return cover.startsWith("/gifs/") ? cover : `/gifs/${cover.replace(/^\/+/, "")}`;
 }
 
-/** Load projects with pinned entries first, then newest first within each group. */
+/** Load projects with pinned entries first, respecting their configured order before dates. */
 export function loadProjects(): Project[] {
     const projects = import.meta.glob("/src/lib/content/projects/*.md", {
         eager: true

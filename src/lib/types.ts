@@ -2,6 +2,7 @@ export type ProjectMetadata = {
     title: string;
     date?: string;
     pinned?: boolean;
+    pin_order?: number;
     in_development?: boolean;
     tags?: string[];
     excerpt?: string;

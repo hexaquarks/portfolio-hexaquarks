@@ -4,13 +4,22 @@ import { test } from "node:test";
 import matter from "gray-matter";
 import { compareProjects } from "../src/lib/project-order.ts";
 
-test("Tripstree is pinned in its project content", () => {
-    const content = readFileSync(
-        new URL("../src/lib/content/projects/tripstree.md", import.meta.url),
-        "utf8",
-    );
+test("Tripstree and Texo are pinned in that order, followed by Neuropo", () => {
+    const projects = ["neuropo", "texo", "tripstree"].map((slug) => {
+        const path = new URL(`../src/lib/content/projects/${slug}.md`, import.meta.url);
+        const content = readFileSync(path, "utf8");
 
-    assert.equal(matter(content).data.pinned, true);
+        return matter(content).data;
+    });
+
+    const [tripstree, texo, neuropo] = projects.sort(compareProjects);
+
+    assert.equal(tripstree.title, "tripstree");
+    assert.equal(tripstree.pinned, true);
+    assert.equal(texo.title, "texo");
+    assert.equal(texo.pinned, true);
+    assert.equal(neuropo.title, "neuropo");
+    assert.notEqual(neuropo.pinned, true);
 });
 
 test("pinned projects stay ahead of newer unpinned projects", () => {

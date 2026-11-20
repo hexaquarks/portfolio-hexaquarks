@@ -136,7 +136,7 @@
     }
 
     .project-card.pinned {
-        border-color: rgb(252 211 77 / 55%);
+        border-color: rgb(252 211 77 / 26%);
         background: rgb(252 211 77 / 5%);
     }
 
@@ -159,10 +159,11 @@
         display: inline-flex;
         align-items: center;
         gap: 0.3rem;
-        padding: 0.25rem 0.45rem;
+        padding: 0.1875rem 0.45rem;
         border-radius: 0.3rem;
         font-size: 0.7rem;
         font-weight: 600;
+        line-height: 1rem;
     }
 
     .pinned-label {
