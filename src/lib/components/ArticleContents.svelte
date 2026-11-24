@@ -59,6 +59,8 @@
             <li>
                 <a
                     href={`#${heading.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-current={activeId === heading.id ? "location" : undefined}
                     style:padding-left={`${0.875 + (heading.level - baseLevel) * 0.75}rem`}
                 >

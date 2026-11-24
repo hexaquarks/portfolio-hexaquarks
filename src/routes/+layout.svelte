@@ -22,8 +22,10 @@
     <div class="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-6">
         {#if isArticle}
             <header class="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
-                <a href="/" class="!text-zinc-100 font-semibold">Mihail Anghelici</a>
-                <a href="/blog" class="text-sm">Blog</a>
+                <a href="/" target="_blank" rel="noopener noreferrer" class="!text-zinc-100 font-semibold">
+                    Mihail Anghelici
+                </a>
+                <a href="/blog" target="_blank" rel="noopener noreferrer" class="text-sm">Blog</a>
             </header>
         {:else}
             <SiteHeader />

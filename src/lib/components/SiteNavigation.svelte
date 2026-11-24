@@ -6,8 +6,8 @@
 </script>
 
 <nav aria-label={label} class="flex justify-center gap-6 text-sm">
-    <a href="/" aria-current={!isBlog ? "page" : undefined}>Projects</a>
-    <a href="/blog" aria-current={isBlog ? "page" : undefined}>Blog</a>
+    <a href="/" target="_blank" rel="noopener noreferrer" aria-current={!isBlog ? "page" : undefined}>Projects</a>
+    <a href="/blog" target="_blank" rel="noopener noreferrer" aria-current={isBlog ? "page" : undefined}>Blog</a>
 </nav>
 
 <style>

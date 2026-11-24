@@ -27,7 +27,7 @@
 
 <article class="mt-10" class:notebook={isNotebook}>
     <div class="article-navigation">
-        <a href="/blog" class="text-sm">← All posts</a>
+        <a href="/blog" target="_blank" rel="noopener noreferrer" class="text-sm">← All posts</a>
         {#if showSectionsDisclosure}
             <details class="sections-disclosure">
                 <summary>Sections</summary>
@@ -93,14 +93,16 @@
         margin-inline: auto;
     }
 
-    .notebook :global(a) {
+    .notebook .article-navigation > a,
+    .notebook .blog-prose :global(a) {
         color: var(--color-zinc-200);
         text-decoration: underline;
         text-decoration-color: var(--color-zinc-500);
         text-underline-offset: 0.2em;
     }
 
-    .notebook :global(a:hover) {
+    .notebook .article-navigation > a:hover,
+    .notebook .blog-prose :global(a:hover) {
         color: white;
         text-decoration-color: currentColor;
     }
@@ -219,12 +221,6 @@
         margin: 0.75rem 0 0;
         color: var(--color-zinc-400);
         font: 0.75rem/1.65 var(--font-mono);
-    }
-
-    .notebook .blog-prose :global(.figure-number) {
-        margin-inline-end: 0.5em;
-        color: var(--color-zinc-200);
-        white-space: nowrap;
     }
 
     @media (min-width: 1280px) {
