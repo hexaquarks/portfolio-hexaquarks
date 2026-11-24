@@ -101,11 +101,11 @@
     form {
         display: grid;
         gap: 1rem;
-        padding: 1rem 0.875rem 0.875rem;
+        padding-block: 1rem 0.25rem;
     }
 
     .reply {
-        padding: 0.5rem 0 0.25rem;
+        padding-top: 0.5rem;
     }
 
     .field {

@@ -239,17 +239,13 @@
 
     .composer {
         margin-top: 1rem;
-        border: 1px solid var(--color-zinc-800);
-        border-radius: 0.625rem;
-        background: var(--color-zinc-950);
     }
 
     summary {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.875rem;
-        border-radius: 0.625rem;
+        min-height: 2.75rem;
         list-style: none;
         cursor: pointer;
     }
@@ -258,22 +254,13 @@
         display: none;
     }
 
-    .composer[open] summary {
-        border-bottom: 1px solid var(--color-zinc-800);
-        border-radius: 0.625rem 0.625rem 0 0;
-    }
-
-    summary:hover {
-        background: var(--color-zinc-900);
-    }
-
     .composer-copy {
         display: flex;
         flex: 1;
         flex-wrap: wrap;
-        align-items: baseline;
+        align-items: center;
         justify-content: space-between;
-        gap: 0.125rem 0.75rem;
+        gap: 0.375rem 0.75rem;
         min-width: 0;
     }
 
@@ -281,10 +268,25 @@
         color: var(--color-zinc-300);
     }
 
+    .composer:not([open]) .composer-prompt {
+        flex: 1 1 12rem;
+        padding: 0.625rem 0.75rem;
+        border-radius: 0.375rem;
+        background: var(--color-zinc-900);
+    }
+
+    .composer:not([open]) summary:hover .composer-prompt {
+        background: var(--color-zinc-800);
+    }
+
     .composer-action {
         color: var(--color-zinc-200);
         font-size: 0.875rem;
         font-weight: 600;
+    }
+
+    summary:hover .composer-action {
+        color: white;
     }
 
     .composer:not([open]) .close-action,
