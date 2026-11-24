@@ -13,6 +13,14 @@ export class CommentDatabaseUnconfigured extends Error {}
 
 async function connect() {
     let url = env.COMMENTS_DATABASE_URL?.trim();
+    let authToken = env.COMMENTS_DATABASE_AUTH_TOKEN;
+
+    const tursoUrl = env.TURSO_DATABASE_URL?.trim();
+    const tursoToken = env.TURSO_AUTH_TOKEN?.trim();
+    if (!url && !dev && tursoUrl && tursoToken) {
+        url = tursoUrl;
+        authToken = tursoToken;
+    }
 
     if (!url && dev) {
         const directory = join(homedir(), ".local", "state", "dev-portfolio");
@@ -21,14 +29,14 @@ async function connect() {
     }
 
     if (!url) {
-        throw new CommentDatabaseUnconfigured("COMMENTS_DATABASE_URL is required for production comments.");
+        throw new CommentDatabaseUnconfigured("Configure a comments database or connect the Turso integration.");
     }
 
     // The hosted database only needs HTTP. Keep the native SQLite library local to file connections.
     const driver = url.startsWith("file:")
         ? await import("@libsql/client/sqlite3")
         : await import("@libsql/client/http");
-    const db = driver.createClient({ url, authToken: env.COMMENTS_DATABASE_AUTH_TOKEN });
+    const db = driver.createClient({ url, authToken });
 
     try {
         await initializeComments(db);
