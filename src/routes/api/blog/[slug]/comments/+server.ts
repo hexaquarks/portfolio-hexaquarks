@@ -1,8 +1,8 @@
 import { error, json } from "@sveltejs/kit";
 import { blogPosts } from "$lib/blog";
-import { validateComment } from "$lib/comments";
+import { CommentRequestTooLarge, readCommentRequest } from "$lib/server/comment-request";
 import { commentDatabase } from "$lib/server/comment-database";
-import { addComment, COMMENT_COOLDOWN_SECONDS, listComments } from "$lib/server/comment-store";
+import { addComment, CommentRejected, COMMENT_COOLDOWN_SECONDS, listComments } from "$lib/server/comment-store";
 import type { RequestHandler } from "./$types";
 
 export const prerender = false;
@@ -42,8 +42,12 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress }
 
     let input;
     try {
-        input = validateComment(await request.json());
+        input = await readCommentRequest(request);
     } catch (cause) {
+        if (cause instanceof CommentRequestTooLarge) {
+            return json({ message: "The comment request is too large." }, { status: 413 });
+        }
+
         const invalid = cause instanceof Error && !(cause instanceof SyntaxError);
         const message = invalid ? cause.message : "Send a valid JSON comment.";
         return json({ message }, { status: 400 });
@@ -61,7 +65,11 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress }
         }
 
         return json({ comment }, { status: 201 });
-    } catch {
+    } catch (cause) {
+        if (cause instanceof CommentRejected) {
+            return json({ message: cause.message }, { status: cause.status });
+        }
+
         return unavailable();
     }
 };
