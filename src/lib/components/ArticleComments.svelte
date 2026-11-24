@@ -1,28 +1,33 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
     import { formatPostDate } from "$lib/blog-posts";
-    import ResponseAvatar from "$lib/components/ResponseAvatar.svelte";
+    import { buildCommentThreads, countThreadComments, mergeComments, type CommentThread } from "$lib/comment-threads";
     import {
-        MAX_COMMENT_BODY_LENGTH,
-        MAX_COMMENT_NAME_LENGTH,
+        MAX_ARTICLE_COMMENTS,
+        MAX_COMMENT_DEPTH,
+        MAX_THREAD_COMMENTS,
+        type CommentInput,
         type GuestComment,
-        validateComment,
     } from "$lib/comments";
+    import ResponseAvatar from "$lib/components/ResponseAvatar.svelte";
+    import ResponseComposer from "$lib/components/ResponseComposer.svelte";
 
     const POST_FAILURE = "Couldn't post your response. Try again.";
+    const ARTICLE_LIMIT_REACHED = "This article has reached its response limit.";
+    const THREAD_LIMIT_REACHED = "This thread has reached its reply limit.";
 
     let { slug }: { slug: string } = $props();
     const endpoint = $derived(`/api/blog/${encodeURIComponent(slug)}/comments`);
 
     let comments = $state<GuestComment[]>([]);
+    const threads = $derived(buildCommentThreads(comments));
+    const articleLimit = $derived(comments.length >= MAX_ARTICLE_COMMENTS ? ARTICLE_LIMIT_REACHED : undefined);
     let isLoading = $state(true);
     let loadFailed = $state(false);
 
-    let name = $state("");
-    let body = $state("");
-    let isPosting = $state(false);
-    let postError = $state("");
-    let postFeedback = $state("");
+    let hasOpenedComposer = $state(false);
+    let replyForms = $state<Partial<Record<number, boolean>>>({});
+    let collapsedReplies = $state<Partial<Record<number, boolean>>>({});
 
     async function loadComments() {
         isLoading = true;
@@ -36,11 +41,9 @@
             }
 
             const { comments: loadedComments }: { comments: GuestComment[] } = await response.json();
-            const loadedIds = new Set(loadedComments.map((comment) => comment.id));
 
-            // A post submitted during this request may be newer than the loaded snapshot.
-            const recentlyPosted = comments.filter((comment) => !loadedIds.has(comment.id));
-            comments = [...recentlyPosted, ...loadedComments];
+            // Keep any responses posted while this request was in flight.
+            comments = mergeComments(comments, loadedComments);
         } catch {
             loadFailed = true;
         } finally {
@@ -48,28 +51,7 @@
         }
     }
 
-    function clearPostFeedback() {
-        postError = "";
-        postFeedback = "";
-    }
-
-    async function postComment(event: SubmitEvent) {
-        event.preventDefault();
-        if (isPosting) {
-            return;
-        }
-
-        clearPostFeedback();
-
-        let draft: ReturnType<typeof validateComment>;
-        try {
-            draft = validateComment({ name, body });
-        } catch (error) {
-            postError = error instanceof Error ? error.message : POST_FAILURE;
-            return;
-        }
-
-        isPosting = true;
+    async function postComment(draft: CommentInput) {
         try {
             const response = await fetch(endpoint, {
                 method: "POST",
@@ -79,18 +61,32 @@
 
             const payload: { comment?: GuestComment; message?: string } | null = await response.json().catch(() => null);
             if (!response.ok || !payload?.comment) {
-                postError = payload?.message || POST_FAILURE;
-                return;
+                return payload?.message || POST_FAILURE;
             }
 
-            const posted = payload.comment;
-            comments = [posted, ...comments.filter((comment) => comment.id !== posted.id)];
-            body = "";
-            postFeedback = "Response posted.";
+            comments = mergeComments(comments, [payload.comment]);
+            if (draft.parentId !== null) {
+                collapsedReplies[draft.parentId] = false;
+            }
         } catch {
-            postError = POST_FAILURE;
-        } finally {
-            isPosting = false;
+            return POST_FAILURE;
+        }
+    }
+
+    async function toggleReplyForm(commentId: number) {
+        const isOpening = !replyForms[commentId];
+        replyForms[commentId] = isOpening;
+
+        if (isOpening) {
+            await tick();
+            document.getElementById(`reply-form-${commentId}`)?.querySelector("textarea")?.focus();
+        }
+    }
+
+    function rememberOpenComposer(event: Event) {
+        const composer = event.currentTarget;
+        if (composer instanceof HTMLDetailsElement && composer.open) {
+            hasOpenedComposer = true;
         }
     }
 
@@ -107,54 +103,101 @@
         {/if}
     </h2>
 
-    <details class="composer">
-        <summary>
-            <ResponseAvatar />
-            <span class="composer-copy">
-                <span class="composer-prompt">What are your thoughts?</span>
-                <span class="composer-action open-action">Write a response</span>
-                <span class="composer-action close-action">Close</span>
-            </span>
-        </summary>
+    {#if articleLimit}
+        <p class="feedback limit-notice" role="status">{articleLimit}</p>
+    {/if}
 
-        <form method="post" action={endpoint} onsubmit={postComment} oninput={clearPostFeedback}>
-            <div class="field name-field">
-                <label for="comment-name">Name <span>(optional)</span></label>
-                <input
-                    id="comment-name"
-                    name="name"
-                    autocomplete="name"
-                    maxlength={MAX_COMMENT_NAME_LENGTH}
-                    readonly={isPosting}
-                    bind:value={name}
-                />
-            </div>
+    {#if !articleLimit || hasOpenedComposer}
+        <details class="composer" ontoggle={rememberOpenComposer}>
+            <summary>
+                <ResponseAvatar />
+                <span class="composer-copy">
+                    <span class="composer-prompt">What are your thoughts?</span>
+                    <span class="composer-action open-action">Write a response</span>
+                    <span class="composer-action close-action">Close</span>
+                </span>
+            </summary>
 
-            <div class="field">
-                <label for="comment-body">Message</label>
-                <textarea
-                    id="comment-body"
-                    name="body"
-                    rows="4"
-                    required
-                    maxlength={MAX_COMMENT_BODY_LENGTH}
-                    readonly={isPosting}
-                    bind:value={body}
-                ></textarea>
-            </div>
+            <ResponseComposer {endpoint} onPost={postComment} blockedReason={articleLimit} />
+        </details>
+    {/if}
 
-            <div class="actions">
-                <button class="submit" type="submit" disabled={isPosting}>
-                    {isPosting ? "Posting…" : "Post response"}
-                </button>
-                <span class="feedback" role="status">{postFeedback}</span>
-            </div>
+    {#snippet renderResponses(responses: CommentThread[], inheritedThreadFull?: boolean)}
+        {#each responses as thread (thread.comment.id)}
+            {@const { comment, replies } = thread}
+            {@const author = comment.name ?? "Anonymous"}
+            {@const replyFormOpen = replyForms[comment.id] === true}
+            {@const repliesCollapsed = collapsedReplies[comment.id] === true}
+            {@const replyCountLabel = replies.length === 1 ? "1 reply" : `${replies.length} replies`}
+            {@const threadFull = inheritedThreadFull ?? (countThreadComments(thread) >= MAX_THREAD_COMMENTS)}
+            {@const blockedReason = articleLimit ?? (threadFull ? THREAD_LIMIT_REACHED : undefined)}
+            {@const formStarted = replyForms[comment.id] !== undefined}
+            {@const canReply = comment.depth < MAX_COMMENT_DEPTH && (!blockedReason || formStarted)}
+            <li class="response-item">
+                <div class="response-row">
+                    <ResponseAvatar responseId={comment.id} />
+                    <div>
+                        <div class="response-heading">
+                            <strong>{author}</strong>
+                            <time datetime={comment.createdAt}>{formatPostDate(comment.createdAt)}</time>
+                        </div>
+                        <p class="response-body">{comment.body}</p>
 
-            {#if postError}
-                <p class="feedback" role="alert">{postError}</p>
-            {/if}
-        </form>
-    </details>
+                        {#if canReply || replies.length}
+                            <div class="reply-actions">
+                                {#if canReply}
+                                    <button
+                                        type="button"
+                                        class="reply-action"
+                                        aria-label={replyFormOpen ? `Close reply to ${author}` : `Reply to ${author}`}
+                                        aria-expanded={replyFormOpen}
+                                        aria-controls={`reply-form-${comment.id}`}
+                                        onclick={() => toggleReplyForm(comment.id)}
+                                    >
+                                        {replyFormOpen ? "Close reply" : "Reply"}
+                                    </button>
+                                {/if}
+                                {#if replies.length}
+                                    <button
+                                        type="button"
+                                        class="reply-action"
+                                        aria-expanded={!repliesCollapsed}
+                                        aria-controls={`replies-${comment.id}`}
+                                        onclick={() => (collapsedReplies[comment.id] = !repliesCollapsed)}
+                                    >
+                                        {repliesCollapsed ? `Show ${replyCountLabel}` : "Hide replies"}
+                                    </button>
+                                {/if}
+                            </div>
+                        {/if}
+
+                        {#if inheritedThreadFull === undefined && threadFull && !articleLimit}
+                            <p class="feedback">{THREAD_LIMIT_REACHED}</p>
+                        {/if}
+
+                        {#if canReply}
+                            <div id={`reply-form-${comment.id}`} hidden={!replyFormOpen}>
+                                {#if formStarted}
+                                    <ResponseComposer
+                                        {endpoint}
+                                        onPost={postComment}
+                                        parentId={comment.id}
+                                        {blockedReason}
+                                    />
+                                {/if}
+                            </div>
+                        {/if}
+                    </div>
+                </div>
+
+                {#if replies.length}
+                    <ol class="replies" id={`replies-${comment.id}`} aria-label="Replies" hidden={repliesCollapsed}>
+                        {@render renderResponses(replies, threadFull)}
+                    </ol>
+                {/if}
+            </li>
+        {/each}
+    {/snippet}
 
     <div class="thread">
         {#if isLoading}
@@ -168,20 +211,9 @@
             <p class="feedback">No responses yet.</p>
         {/if}
 
-        {#if comments.length}
+        {#if threads.length}
             <ol aria-label="Posted responses">
-                {#each comments as comment (comment.id)}
-                    <li>
-                        <ResponseAvatar responseId={comment.id} />
-                        <div>
-                            <div class="response-heading">
-                                <strong>{comment.name ?? "Anonymous"}</strong>
-                                <time datetime={comment.createdAt}>{formatPostDate(comment.createdAt)}</time>
-                            </div>
-                            <p class="response-body">{comment.body}</p>
-                        </div>
-                    </li>
-                {/each}
+                {@render renderResponses(threads)}
             </ol>
         {/if}
     </div>
@@ -189,6 +221,8 @@
 
 <style>
     section {
+        --reply-indent: clamp(0.375rem, 2vw, 0.875rem);
+
         margin-top: 2.5rem;
     }
 
@@ -258,87 +292,17 @@
         display: none;
     }
 
-    form {
-        display: grid;
-        gap: 1rem;
-        padding: 1rem 0.875rem 0.875rem;
-    }
-
-    .field {
-        display: grid;
-        gap: 0.375rem;
-        min-width: 0;
-    }
-
-    @media (min-width: 40rem) {
-        .name-field {
-            max-width: 22rem;
-        }
-    }
-
-    label {
-        width: fit-content;
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    label span {
-        color: var(--color-zinc-400);
-        font-weight: 400;
-    }
-
-    input,
-    textarea {
-        width: 100%;
-        padding: 0.625rem 0.75rem;
-        border: 1px solid var(--color-zinc-500);
-        border-radius: 0.375rem;
-        background: var(--color-zinc-950);
-        color: var(--color-zinc-100);
-        line-height: 1.5;
-    }
-
-    textarea {
-        resize: vertical;
-    }
-
-    input:focus-visible,
-    textarea:focus-visible,
     button:focus-visible,
     summary:focus-visible {
         outline: 2px solid var(--color-zinc-300);
         outline-offset: 3px;
     }
 
-    .actions,
     .thread-retry {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem 0.875rem;
-    }
-
-    button {
-        min-height: 2.75rem;
-        font-size: 0.875rem;
-        cursor: pointer;
-    }
-
-    .submit {
-        padding-inline: 1rem;
-        border-radius: 0.375rem;
-        background: var(--color-zinc-200);
-        color: var(--color-zinc-950);
-        font-weight: 600;
-    }
-
-    .submit:hover:not(:disabled) {
-        background: white;
-    }
-
-    .submit:disabled {
-        opacity: 0.65;
-        cursor: wait;
     }
 
     .feedback {
@@ -350,27 +314,48 @@
         color: var(--color-zinc-200);
     }
 
+    .limit-notice {
+        margin-top: 1rem;
+    }
+
     .thread {
         margin-top: 1.5rem;
     }
 
     .retry {
+        min-height: 2.75rem;
         color: var(--color-zinc-200);
+        font-size: 0.875rem;
         text-decoration: underline;
         text-underline-offset: 0.2em;
+        cursor: pointer;
     }
 
     .retry:hover {
         color: white;
     }
 
-    li {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: 0.75rem;
+    .response-item {
         padding-block: 1rem;
         border-top: 1px solid var(--color-zinc-800);
         overflow-wrap: anywhere;
+    }
+
+    .response-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .replies {
+        margin-block-start: 0.5rem;
+        margin-inline-start: var(--reply-indent);
+        padding-inline-start: var(--reply-indent);
+        border-inline-start: 1px solid var(--color-zinc-700);
+    }
+
+    .replies > .response-item:last-child {
+        padding-bottom: 0.125rem;
     }
 
     .response-heading {
@@ -389,5 +374,25 @@
         color: var(--color-zinc-300);
         line-height: 1.65;
         white-space: pre-wrap;
+    }
+
+    .reply-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        margin-top: 0.125rem;
+    }
+
+    .reply-action {
+        min-height: 2.75rem;
+        color: var(--color-zinc-400);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .reply-action:hover,
+    .reply-action[aria-expanded="true"]:focus-visible {
+        color: var(--color-zinc-100);
     }
 </style>
