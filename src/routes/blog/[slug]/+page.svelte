@@ -1,14 +1,18 @@
 <script lang="ts">
+    import { MediaQuery } from "svelte/reactivity";
     import { formatPostDate } from "$lib/blog-posts";
     import ArticleContents from "$lib/components/ArticleContents.svelte";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
+    const desktopContents = new MediaQuery("min-width: 1280px");
     const isNotebook = $derived(data.post.slug === "trying-to-parallelize-myself");
+    const hasSections = $derived(data.post.headings.length > 0);
+    const showSectionsDisclosure = $derived(isNotebook && hasSections && !desktopContents.current);
 </script>
 
 <svelte:head>
-    <title>{data.post.title} · Mihail Anghelici</title>
+    <title>{data.post.title} — Mihail Anghelici</title>
     {#if data.post.excerpt}
         <meta name="description" content={data.post.excerpt} />
     {/if}
@@ -17,12 +21,22 @@
 {#snippet postMetadata()}
     <div class="article-meta text-sm text-zinc-400">
         <time datetime={data.post.date}>{formatPostDate(data.post.date)}</time>
-        <span> · {data.post.readingMinutes} min read</span>
+        <span>{data.post.readingMinutes} min read</span>
     </div>
 {/snippet}
 
 <article class="mt-10" class:notebook={isNotebook}>
-    <a href="/blog" class="text-sm">← All posts</a>
+    <div class="article-navigation">
+        <a href="/blog" class="text-sm">← All posts</a>
+        {#if showSectionsDisclosure}
+            <details class="sections-disclosure">
+                <summary>Sections</summary>
+                <div class="sections-panel">
+                    <ArticleContents headings={data.post.headings} compact />
+                </div>
+            </details>
+        {/if}
+    </div>
     <header class="mt-6 border-b border-white/10 pb-6">
         {#if !isNotebook}
             {@render postMetadata()}
@@ -39,12 +53,7 @@
     </header>
     <div class="article-body">
         {#key data.post.slug}
-            {#if data.post.headings.length && isNotebook}
-                <details class="notebook-contents">
-                    <summary>Contents</summary>
-                    <ArticleContents headings={data.post.headings} compact />
-                </details>
-            {:else if data.post.headings.length}
+            {#if hasSections && !showSectionsDisclosure}
                 <aside class="contents-slot">
                     <ArticleContents headings={data.post.headings} />
                 </aside>
@@ -70,11 +79,17 @@
         scroll-margin-top: 2rem;
     }
 
+    .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
+    }
+
     .notebook {
         --notebook-rule: #343434;
         --notebook-panel: #121212;
 
-        max-width: 41rem;
+        max-width: 45rem;
         margin-inline: auto;
     }
 
@@ -115,28 +130,45 @@
         text-wrap: pretty;
     }
 
-    .notebook-contents {
-        margin-bottom: 1.75rem;
-        border-block: 1px solid var(--notebook-rule);
+    .notebook .article-navigation {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        min-height: 2rem;
     }
 
-    .notebook-contents summary {
-        align-content: center;
-        min-height: 2.75rem;
-        padding-inline: 0.5rem;
-        color: var(--color-zinc-300);
+    .sections-disclosure {
+        position: relative;
+    }
+
+    .sections-disclosure summary {
+        padding-block: 0.375rem;
+        color: var(--color-zinc-200);
         font-size: 0.875rem;
-        font-weight: 600;
         cursor: pointer;
     }
 
-    .notebook-contents summary:hover {
-        color: white;
+    .sections-disclosure summary:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 4px;
     }
 
-    .notebook-contents summary:focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: -2px;
+    .sections-panel {
+        position: absolute;
+        z-index: 1;
+        inset-block-start: calc(100% + 0.25rem);
+        inset-inline-start: 0;
+        inline-size: max-content;
+        max-inline-size: min(14rem, calc(100vw - 8rem));
+        padding: 0.25rem;
+        border: 1px solid var(--notebook-rule);
+        border-radius: 0.375rem;
+        background: var(--notebook-panel);
+    }
+
+    .notebook .contents-slot :global(a:hover),
+    .notebook .contents-slot :global(a[aria-current="location"]) {
+        border-left-color: var(--color-zinc-400);
     }
 
     .notebook .blog-prose {
@@ -166,10 +198,6 @@
     .notebook .blog-prose :global(figure) {
         max-width: 600px;
         margin: 1.75rem auto;
-        overflow: hidden;
-        border: 1px solid var(--notebook-rule);
-        border-radius: 0.5rem;
-        background: var(--notebook-panel);
     }
 
     .notebook .blog-prose :global(figure > a) {
@@ -177,19 +205,18 @@
     }
 
     .notebook .blog-prose :global(figure > a:focus-visible) {
-        outline-offset: -4px;
+        border-radius: 0.5rem;
     }
 
     .notebook .blog-prose :global(figure img) {
         width: 100%;
         margin: 0;
-        border-radius: 0;
+        border: 1px solid var(--notebook-rule);
+        border-radius: 0.5rem;
     }
 
     .notebook .blog-prose :global(figcaption) {
-        margin: 0;
-        padding: 0.625rem 0.875rem;
-        border-top: 1px solid var(--notebook-rule);
+        margin: 0.75rem 0 0;
         color: var(--color-zinc-400);
         font: 0.75rem/1.65 var(--font-mono);
     }

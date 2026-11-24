@@ -100,13 +100,6 @@
         outline-offset: -2px;
     }
 
-    .compact {
-        position: static;
-        max-height: none;
-        padding-bottom: 0.5rem;
-        overflow: visible;
-    }
-
     .compact a {
         border-left: 0;
     }
