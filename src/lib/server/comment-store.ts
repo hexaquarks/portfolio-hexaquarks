@@ -63,7 +63,7 @@ export async function initializeComments(db: Client) {
         // Keep IDs above previously deleted comments so stale reply forms never target a new guest.
         "CREATE TABLE IF NOT EXISTS comment_sequence (last_assigned_id INTEGER PRIMARY KEY)",
         `INSERT INTO comment_sequence
-         SELECT COALESCE(MAX(id), 0) FROM comments HAVING NOT EXISTS (SELECT 1 FROM comment_sequence)`,
+         SELECT COALESCE((SELECT MAX(id) FROM comments), 0) WHERE NOT EXISTS (SELECT 1 FROM comment_sequence)`,
         `CREATE TRIGGER IF NOT EXISTS advance_comment_sequence AFTER INSERT ON comments BEGIN
              UPDATE comment_sequence SET last_assigned_id = MAX(last_assigned_id, NEW.id);
          END`,
