@@ -69,7 +69,7 @@
 
 {#key data.post.slug}
     <ArticleFooter title={data.post.title} />
-    <ArticleComments slug={data.post.slug} title={data.post.title} />
+    <ArticleComments slug={data.post.slug} />
 {/key}
 
 <style>
