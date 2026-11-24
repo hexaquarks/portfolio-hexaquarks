@@ -3,6 +3,8 @@
     import { formatPostDate } from "$lib/blog-posts";
     import { buildCommentThreads, countThreadComments, mergeComments, type CommentThread } from "$lib/comment-threads";
     import {
+        COMMENTS_UNCONFIGURED,
+        COMMENTS_UNCONFIGURED_MESSAGE,
         MAX_ARTICLE_COMMENTS,
         MAX_COMMENT_DEPTH,
         MAX_THREAD_COMMENTS,
@@ -22,32 +24,30 @@
     let comments = $state<GuestComment[]>([]);
     const threads = $derived(buildCommentThreads(comments));
     const articleLimit = $derived(comments.length >= MAX_ARTICLE_COMMENTS ? ARTICLE_LIMIT_REACHED : undefined);
-    let isLoading = $state(true);
-    let loadFailed = $state(false);
+    let availability = $state<"loading" | "ready" | "unconfigured" | "error">("loading");
+    const serviceClosed = $derived(availability === "unconfigured" ? COMMENTS_UNCONFIGURED_MESSAGE : undefined);
+    const composerBlockedReason = $derived(serviceClosed ?? articleLimit);
 
     let hasOpenedComposer = $state(false);
     let replyForms = $state<Partial<Record<number, boolean>>>({});
     let collapsedReplies = $state<Partial<Record<number, boolean>>>({});
 
     async function loadComments() {
-        isLoading = true;
-        loadFailed = false;
+        availability = "loading";
 
         try {
             const response = await fetch(endpoint);
-            if (!response.ok) {
-                loadFailed = true;
+            const payload: { comments?: GuestComment[]; code?: string } = await response.json();
+            if (!response.ok || !Array.isArray(payload.comments)) {
+                availability = payload.code === COMMENTS_UNCONFIGURED ? "unconfigured" : "error";
                 return;
             }
 
-            const { comments: loadedComments }: { comments: GuestComment[] } = await response.json();
-
             // Keep any responses posted while this request was in flight.
-            comments = mergeComments(comments, loadedComments);
+            comments = mergeComments(comments, payload.comments);
+            availability = "ready";
         } catch {
-            loadFailed = true;
-        } finally {
-            isLoading = false;
+            availability = "error";
         }
     }
 
@@ -59,7 +59,13 @@
                 body: JSON.stringify(draft),
             });
 
-            const payload: { comment?: GuestComment; message?: string } | null = await response.json().catch(() => null);
+            const payload: { comment?: GuestComment; message?: string; code?: string } | null =
+                await response.json().catch(() => null);
+
+            if (payload?.code === COMMENTS_UNCONFIGURED) {
+                availability = "unconfigured";
+                return COMMENTS_UNCONFIGURED_MESSAGE;
+            }
             if (!response.ok || !payload?.comment) {
                 return payload?.message || POST_FAILURE;
             }
@@ -98,27 +104,24 @@
 <section id="comments" aria-labelledby="comments-heading">
     <h2 id="comments-heading">
         Responses
-        {#if !isLoading && !loadFailed}
+        {#if availability === "ready"}
             <span class="response-count">({comments.length})</span>
         {/if}
     </h2>
 
-    {#if articleLimit}
+    {#if availability === "ready" && articleLimit}
         <p class="feedback limit-notice" role="status">{articleLimit}</p>
     {/if}
 
-    {#if !articleLimit || hasOpenedComposer}
+    {#if (availability === "ready" && !articleLimit) || hasOpenedComposer}
         <details class="composer" ontoggle={rememberOpenComposer}>
             <summary>
                 <ResponseAvatar />
-                <span class="composer-copy">
-                    <span class="composer-prompt">What are your thoughts?</span>
-                    <span class="composer-action open-action">Write a response</span>
-                    <span class="composer-action close-action">Close</span>
-                </span>
+                <span class="composer-prompt open-prompt">What are your thoughts?</span>
+                <span class="composer-prompt close-prompt">Close composer</span>
             </summary>
 
-            <ResponseComposer {endpoint} onPost={postComment} blockedReason={articleLimit} />
+            <ResponseComposer {endpoint} onPost={postComment} blockedReason={composerBlockedReason} />
         </details>
     {/if}
 
@@ -130,7 +133,7 @@
             {@const repliesCollapsed = collapsedReplies[comment.id] === true}
             {@const replyCountLabel = replies.length === 1 ? "1 reply" : `${replies.length} replies`}
             {@const threadFull = inheritedThreadFull ?? (countThreadComments(thread) >= MAX_THREAD_COMMENTS)}
-            {@const blockedReason = articleLimit ?? (threadFull ? THREAD_LIMIT_REACHED : undefined)}
+            {@const blockedReason = composerBlockedReason ?? (threadFull ? THREAD_LIMIT_REACHED : undefined)}
             {@const formStarted = replyForms[comment.id] !== undefined}
             {@const canReply = comment.depth < MAX_COMMENT_DEPTH && (!blockedReason || formStarted)}
             <li class="response-item">
@@ -171,7 +174,7 @@
                             </div>
                         {/if}
 
-                        {#if inheritedThreadFull === undefined && threadFull && !articleLimit}
+                        {#if inheritedThreadFull === undefined && threadFull && !composerBlockedReason}
                             <p class="feedback">{THREAD_LIMIT_REACHED}</p>
                         {/if}
 
@@ -200,9 +203,11 @@
     {/snippet}
 
     <div class="thread">
-        {#if isLoading}
+        {#if availability === "loading"}
             <p class="feedback" role="status">Loading responses…</p>
-        {:else if loadFailed}
+        {:else if serviceClosed}
+            <p class="feedback" role="status">{serviceClosed}</p>
+        {:else if availability === "error"}
             <div class="thread-retry">
                 <p class="feedback" role="alert">Couldn't load responses.</p>
                 <button class="retry" type="button" onclick={loadComments}>Retry</button>
@@ -254,43 +259,28 @@
         display: none;
     }
 
-    .composer-copy {
-        display: flex;
-        flex: 1;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.375rem 0.75rem;
-        min-width: 0;
-    }
-
     .composer-prompt {
         color: var(--color-zinc-300);
     }
 
-    .composer:not([open]) .composer-prompt {
-        flex: 1 1 12rem;
+    .open-prompt {
+        flex: 1;
+        min-width: 0;
         padding: 0.625rem 0.75rem;
         border-radius: 0.375rem;
         background: var(--color-zinc-900);
     }
 
-    .composer:not([open]) summary:hover .composer-prompt {
+    summary:hover .open-prompt {
         background: var(--color-zinc-800);
     }
 
-    .composer-action {
-        color: var(--color-zinc-200);
-        font-size: 0.875rem;
-        font-weight: 600;
-    }
-
-    summary:hover .composer-action {
+    summary:hover .close-prompt {
         color: white;
     }
 
-    .composer:not([open]) .close-action,
-    .composer[open] .open-action {
+    .composer:not([open]) .close-prompt,
+    .composer[open] .open-prompt {
         display: none;
     }
 

@@ -1,6 +1,9 @@
 export const MAX_COMMENT_NAME_LENGTH = 60;
 export const MAX_COMMENT_BODY_LENGTH = 2000;
 
+export const COMMENTS_UNCONFIGURED = "comments_unconfigured";
+export const COMMENTS_UNCONFIGURED_MESSAGE = "Responses are closed for now.";
+
 export const MAX_COMMENT_DEPTH = 3;
 export const MAX_THREAD_COMMENTS = 50;
 export const MAX_ARTICLE_COMMENTS = 200;
