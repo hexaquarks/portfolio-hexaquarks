@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import type { ArticleHeading } from "$lib/blog-posts";
 
-    let { headings }: { headings: ArticleHeading[] } = $props();
+    let { headings, compact = false }: { headings: ArticleHeading[]; compact?: boolean } = $props();
     let activeId = $state("");
     const baseLevel = $derived(Math.min(...headings.map((heading) => heading.level)));
 
@@ -50,13 +50,17 @@
     });
 </script>
 
-<nav aria-label="Article contents">
-    <p class="mb-3 text-sm font-semibold text-zinc-200">Contents</p>
+<nav aria-label="Article contents" class:compact>
+    {#if !compact}
+        <p class="mb-3 text-sm font-semibold text-zinc-200">Contents</p>
+    {/if}
     <ol>
         {#each headings as heading (heading.id)}
             <li>
                 <a
                     href={`#${heading.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-current={activeId === heading.id ? "location" : undefined}
                     style:padding-left={`${0.875 + (heading.level - baseLevel) * 0.75}rem`}
                 >
@@ -98,8 +102,12 @@
         outline-offset: -2px;
     }
 
+    .compact a {
+        border-left: 0;
+    }
+
     @media (min-width: 1280px) {
-        nav {
+        nav:not(.compact) {
             position: sticky;
             top: 2rem;
         }
