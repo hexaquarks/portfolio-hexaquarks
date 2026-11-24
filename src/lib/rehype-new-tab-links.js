@@ -10,6 +10,13 @@ export default function rehypeNewTabLinks() {
                 return;
             }
 
+            const href = node.properties.href;
+            const [pathname] = href.split(/[?#]/, 1);
+
+            if (href.startsWith("#") || pathname === "/" || pathname === "/blog" || pathname.startsWith("/blog/")) {
+                return;
+            }
+
             node.properties.target = "_blank";
             node.properties.rel = ["noopener", "noreferrer"];
         });

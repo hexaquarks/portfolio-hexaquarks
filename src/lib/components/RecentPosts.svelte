@@ -9,7 +9,7 @@
 <section class="mt-10" aria-labelledby="recent-posts-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="recent-posts-heading" class="text-2xl font-semibold tracking-tight">Recent Posts</h2>
-        <a href="/blog" target="_blank" rel="noopener noreferrer" class="text-sm">
+        <a href="/blog" class="text-sm">
             View all posts <span aria-hidden="true">→</span>
         </a>
     </div>
@@ -18,7 +18,7 @@
     <div class="mt-6 space-y-4">
         {#each recentPosts as post (post.slug)}
             <article>
-                <a class="post-link" href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer">
+                <a class="post-link" href={`/blog/${post.slug}`}>
                     <h3>{post.title}</h3>
                     <div class="post-meta">
                         <time datetime={post.date}>{formatPostDate(post.date)}</time>

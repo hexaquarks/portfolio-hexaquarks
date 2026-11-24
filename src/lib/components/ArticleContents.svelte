@@ -2,9 +2,29 @@
     import { onMount } from "svelte";
     import type { ArticleHeading } from "$lib/blog-posts";
 
-    let { headings, compact = false }: { headings: ArticleHeading[]; compact?: boolean } = $props();
+    let { headings, compact = false }: {
+        headings: ArticleHeading[];
+        compact?: boolean;
+    } = $props();
     let activeId = $state("");
     const baseLevel = $derived(Math.min(...headings.map((heading) => heading.level)));
+
+    function selectSection(event: MouseEvent, id: string) {
+        const usesModifier = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
+        if (event.defaultPrevented || event.button !== 0 || usesModifier) {
+            return;
+        }
+
+        const link = event.currentTarget;
+        const disclosure = compact && link instanceof HTMLElement ? link.closest("details") : null;
+
+        if (disclosure) {
+            disclosure.open = false;
+        }
+
+        document.getElementById(id)?.focus({ preventScroll: true });
+    }
 
     onMount(() => {
         const SECTION_ACTIVATION_OFFSET_PX = 160;
@@ -59,8 +79,7 @@
             <li>
                 <a
                     href={`#${heading.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    onclick={(event) => selectSection(event, heading.id)}
                     aria-current={activeId === heading.id ? "location" : undefined}
                     style:padding-left={`${0.875 + (heading.level - baseLevel) * 0.75}rem`}
                 >
