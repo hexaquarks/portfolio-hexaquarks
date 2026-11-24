@@ -9,7 +9,7 @@
 
     let { slug, title }: { slug: string; title: string } = $props();
     let thread = $state<HTMLDivElement>();
-    let status = $state("Loading comments…");
+    let status = $state(siteId ? "Loading comments…" : "Comments have not been enabled yet.");
 
     onMount(() => {
         if (!thread) {
@@ -71,10 +71,10 @@
     });
 </script>
 
-{#if siteId}
-    <section aria-labelledby="comments-heading" class="mt-8">
-        <h2 id="comments-heading" class="mb-3 text-lg font-semibold">Comments</h2>
-        <p role="status" class="text-sm text-zinc-400">{status}</p>
+<section id="comments" aria-labelledby="comments-heading" class="mt-8">
+    <h2 id="comments-heading" class="mb-3 text-lg font-semibold">Comments</h2>
+    <p role="status" class="text-sm text-zinc-400">{status}</p>
+    {#if siteId}
         <div
             bind:this={thread}
             hidden={status === unavailableMessage}
@@ -84,5 +84,5 @@
             data-page-title={title}
             data-theme="dark"
         ></div>
-    </section>
-{/if}
+    {/if}
+</section>
