@@ -14,7 +14,38 @@ function requireArticle(slug: string) {
     }
 }
 
-function unavailable(cause: unknown) {
+function logDatabaseFailure(operation: string, cause: unknown) {
+    // Driver messages may include credentials, URLs or SQL. Extract only known diagnostic fields.
+    const knownNames = ["LibsqlError", "LibsqlBatchError", "TypeError", "Error"];
+    const name = cause instanceof Error && knownNames.includes(cause.name) ? cause.name : "UnknownError";
+    let code: string | undefined;
+    let detail: string | undefined;
+
+    if (cause instanceof Error) {
+        if ("code" in cause && typeof cause.code === "string") {
+            const knownCode = /^(?:SQL(?:ITE)?_[A-Z_]+|HRANA_[A-Z_]+|ERR_MODULE_NOT_FOUND|SERVER_ERROR)$/;
+            if (knownCode.test(cause.code)) {
+                code = cause.code;
+            }
+        }
+
+        const httpStatus = cause.message.match(/HTTP status ([45]\d{2})\b/i);
+        const sqlPosition = cause.message.match(/syntax error at \((\d+), (\d+)\)/i);
+        if (httpStatus) {
+            detail = `Upstream HTTP ${httpStatus[1]}`;
+        } else if (sqlPosition) {
+            detail = `SQL syntax error at line ${sqlPosition[1]}, column ${sqlPosition[2]}`;
+        }
+    }
+
+    console.error("Comments database unavailable", { operation, name, code, detail });
+}
+
+function unavailable(cause: unknown, operation: string) {
+    if (!(cause instanceof CommentDatabaseUnconfigured)) {
+        logDatabaseFailure(operation, cause);
+    }
+
     const payload = cause instanceof CommentDatabaseUnconfigured
         ? { code: COMMENTS_UNCONFIGURED, message: COMMENTS_UNCONFIGURED_MESSAGE }
         : { message: "Comments are currently unavailable." };
@@ -28,13 +59,15 @@ function unavailable(cause: unknown) {
 export const GET: RequestHandler = async ({ params }) => {
     requireArticle(params.slug);
 
+    let operation = "initialize for GET";
     try {
         const db = await commentDatabase();
+        operation = "list comments";
         const comments = await listComments(db, params.slug);
 
         return json({ comments }, { headers: { "cache-control": "no-store" } });
     } catch (cause) {
-        return unavailable(cause);
+        return unavailable(cause, operation);
     }
 };
 
@@ -58,8 +91,10 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress }
         return json({ message }, { status: 400 });
     }
 
+    let operation = "initialize for POST";
     try {
         const db = await commentDatabase();
+        operation = "insert comment";
         const comment = await addComment(db, params.slug, input, getClientAddress());
 
         if (!comment) {
@@ -75,6 +110,6 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress }
             return json({ message: cause.message }, { status: cause.status });
         }
 
-        return unavailable(cause);
+        return unavailable(cause, operation);
     }
 };
