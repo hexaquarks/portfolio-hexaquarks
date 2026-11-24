@@ -19,11 +19,11 @@
 </script>
 
 <svelte:head>
-    <title>Mihail Anghelici · Projects</title>
+    <title>Mihail Anghelici — Projects</title>
     <meta name="description" content="Software engineer, side projects, and developer tools by Mihail Anghelici." />
 </svelte:head>
 
-<h1 class="sr-only">Mihail Anghelici · Personal site</h1>
+<h1 class="sr-only">Mihail Anghelici’s personal site</h1>
 
 <RecentPosts />
 

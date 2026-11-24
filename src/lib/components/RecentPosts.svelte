@@ -22,7 +22,6 @@
                     <h3>{post.title}</h3>
                     <div class="post-meta">
                         <time datetime={post.date}>{formatPostDate(post.date)}</time>
-                        <span aria-hidden="true"> · </span>
                         <span>{post.readingMinutes} min read</span>
                     </div>
                     {#if post.excerpt}
@@ -60,6 +59,9 @@
     }
 
     .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
         margin-top: 0.25rem;
         color: var(--color-zinc-500);
         font-size: 0.75rem;
