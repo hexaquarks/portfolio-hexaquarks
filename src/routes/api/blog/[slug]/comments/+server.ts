@@ -1,7 +1,8 @@
 import { error, json } from "@sveltejs/kit";
 import { blogPosts } from "$lib/blog";
+import { COMMENTS_UNCONFIGURED, COMMENTS_UNCONFIGURED_MESSAGE } from "$lib/comments";
 import { CommentRequestTooLarge, readCommentRequest } from "$lib/server/comment-request";
-import { commentDatabase } from "$lib/server/comment-database";
+import { commentDatabase, CommentDatabaseUnconfigured } from "$lib/server/comment-database";
 import { addComment, CommentRejected, COMMENT_COOLDOWN_SECONDS, listComments } from "$lib/server/comment-store";
 import type { RequestHandler } from "./$types";
 
@@ -13,8 +14,12 @@ function requireArticle(slug: string) {
     }
 }
 
-function unavailable() {
-    return json({ message: "Comments are currently unavailable." }, {
+function unavailable(cause: unknown) {
+    const payload = cause instanceof CommentDatabaseUnconfigured
+        ? { code: COMMENTS_UNCONFIGURED, message: COMMENTS_UNCONFIGURED_MESSAGE }
+        : { message: "Comments are currently unavailable." };
+
+    return json(payload, {
         status: 503,
         headers: { "cache-control": "no-store" },
     });
@@ -28,8 +33,8 @@ export const GET: RequestHandler = async ({ params }) => {
         const comments = await listComments(db, params.slug);
 
         return json({ comments }, { headers: { "cache-control": "no-store" } });
-    } catch {
-        return unavailable();
+    } catch (cause) {
+        return unavailable(cause);
     }
 };
 
@@ -70,6 +75,6 @@ export const POST: RequestHandler = async ({ params, request, getClientAddress }
             return json({ message: cause.message }, { status: cause.status });
         }
 
-        return unavailable();
+        return unavailable(cause);
     }
 };

@@ -9,6 +9,8 @@ import { initializeComments } from "./comment-store";
 
 let connection: Promise<Client> | undefined;
 
+export class CommentDatabaseUnconfigured extends Error {}
+
 async function connect() {
     let url = env.COMMENTS_DATABASE_URL?.trim();
 
@@ -19,7 +21,7 @@ async function connect() {
     }
 
     if (!url) {
-        throw new Error("COMMENTS_DATABASE_URL is required for production comments.");
+        throw new CommentDatabaseUnconfigured("COMMENTS_DATABASE_URL is required for production comments.");
     }
 
     // The hosted database only needs HTTP. Keep the native SQLite library local to file connections.

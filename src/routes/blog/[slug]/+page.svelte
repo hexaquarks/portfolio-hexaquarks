@@ -21,7 +21,7 @@
 
 <article class="blog-article mt-10">
     <div class="article-navigation">
-        <a href="/blog" target="_blank" rel="noopener noreferrer" class="text-sm">← All posts</a>
+        <a href="/blog" class="text-sm">← All posts</a>
         {#if showSectionsDisclosure}
             <details class="sections-disclosure">
                 <summary>Sections</summary>

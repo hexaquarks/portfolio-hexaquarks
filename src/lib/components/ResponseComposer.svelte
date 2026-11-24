@@ -91,8 +91,7 @@
 
     {#if postError}
         <p class="feedback" role="alert">{postError}</p>
-    {/if}
-    {#if blockedReason}
+    {:else if blockedReason}
         <p class="feedback" role="status">{blockedReason}</p>
     {/if}
 </form>

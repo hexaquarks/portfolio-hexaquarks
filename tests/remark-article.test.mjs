@@ -13,6 +13,7 @@ test("headings receive matching unique anchors and contents entries", async () =
     assert.match(result.code, /id="section-hello-world"/);
     assert.match(result.code, /id="section-hello-world-1"/);
     assert.match(result.code, /id="section-café"/);
+    assert.match(result.code, /tabindex="-1"/);
     assert.match(result.code, /"title":"Hello world","level":3/);
     assert.match(result.code, /"id":"section-hello-world-1"/);
 });

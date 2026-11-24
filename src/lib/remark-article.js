@@ -18,7 +18,10 @@ export default function remarkArticle() {
         visit(tree, "heading", (node) => {
             const title = toString(node);
             const id = `section-${slugger.slug(title)}`;
-            node.data = { ...node.data, hProperties: Object.assign({}, node.data?.hProperties, { id }) };
+            node.data = {
+                ...node.data,
+                hProperties: Object.assign({}, node.data?.hProperties, { id, tabIndex: -1 }),
+            };
             headings.push({ id, title, level: node.depth });
         });
 

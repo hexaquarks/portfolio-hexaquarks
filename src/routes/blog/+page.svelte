@@ -24,7 +24,7 @@
                 <span>{post.readingMinutes} min read</span>
             </div>
             <h2 class="mt-2 text-lg font-semibold tracking-tight break-words">
-                <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" class="!text-zinc-100">
+                <a href={`/blog/${post.slug}`} class="!text-zinc-100">
                     {post.title}
                 </a>
             </h2>
@@ -33,8 +33,6 @@
             {/if}
             <a
                 href={`/blog/${post.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
                 class="mt-4 inline-block text-sm"
                 aria-label={`Read ${post.title}`}
             >
@@ -46,7 +44,7 @@
             <h2 class="text-lg font-semibold">Nothing here just yet.</h2>
             <p class="mt-2 text-sm leading-6 text-zinc-400">
                 New posts will appear here. In the meantime, take a look at my
-                <a href="/" target="_blank" rel="noopener noreferrer">projects</a>.
+                <a href="/">projects</a>.
             </p>
         </div>
     {/each}
