@@ -5,7 +5,6 @@
     "type": "module",
     "scripts": {
         "dev": "vite dev",
-        "comments:dev": "mkdir -p \"$HOME/.local/state/dev-portfolio/isso\" && uvx --python 3.12 --from isso==0.14.0 isso -c config/isso-local.cfg run",
         "build": "vite build",
         "predeploy:project": "npm run build:project",
         "prepare": "svelte-kit sync || echo ''",
@@ -39,6 +38,7 @@
         "vite": "^6.3.6"
     },
     "dependencies": {
+        "@libsql/client": "^0.18.0",
         "@tailwindcss/vite": "^4.1.13"
     }
 }
