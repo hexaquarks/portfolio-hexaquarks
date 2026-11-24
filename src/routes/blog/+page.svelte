@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-    <title>Blog · Mihail Anghelici</title>
+    <title>Blog — Mihail Anghelici</title>
     <meta name="description" content="Notes on software, side projects, and things I’m learning along the way." />
 </svelte:head>
 
@@ -19,8 +19,10 @@
 <section class="mt-6 space-y-4" aria-label="Blog posts">
     {#each data.posts as post (post.slug)}
         <article class="rounded-2xl border border-white/15 bg-white/3 p-5 sm:p-6">
-            <time datetime={post.date} class="text-xs text-zinc-400">{formatPostDate(post.date)}</time>
-            <span class="text-xs text-zinc-400"> · {post.readingMinutes} min read</span>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-400">
+                <time datetime={post.date}>{formatPostDate(post.date)}</time>
+                <span>{post.readingMinutes} min read</span>
+            </div>
             <h2 class="mt-2 text-lg font-semibold tracking-tight break-words">
                 <a href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer" class="!text-zinc-100">
                     {post.title}

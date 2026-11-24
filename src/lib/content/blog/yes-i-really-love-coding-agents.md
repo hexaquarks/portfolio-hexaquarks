@@ -12,14 +12,13 @@ The dopaminergic treadmill is such that I have to force myself to stop. Usually 
 
 Needless to say, I'm having a lot of fun. This picture represents quite well how I feel when I work with multiple agents at once:
 
-<figure style="margin: 2rem 0;">
+<figure>
   <img
     src="/images/blog/feast-or-famine.png"
     alt=""
     width="600"
-    style="display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: 10px;"
   />
-  <figcaption style="margin-top: 0.75rem; text-align: center; font-size: 0.9em;">
+  <figcaption>
     Art from
     <a href="https://www.youtube.com/watch?v=sHp0-QTS3S0" target="_blank" rel="noopener noreferrer">
       a hitech psytrance mix I've been enjoying for a decade now
@@ -129,9 +128,10 @@ Maybe the useful question is how to fit agents around your concentration mechani
 
 **The best workflow might be the one that helps you stay focused and keep your momentum.**
 
-<img
+<figure>
+  <img
     src="/images/blog/thinking-cat.png"
     alt="A cat resting its chin on its paw, looking deep in thought."
     width="600"
-    style="display: block; max-width: 100%; height: auto; margin: 2rem auto;"
-/>
+  />
+</figure>

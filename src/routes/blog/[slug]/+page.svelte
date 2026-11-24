@@ -6,9 +6,8 @@
 
     let { data }: PageProps = $props();
     const desktopContents = new MediaQuery("min-width: 1280px");
-    const isNotebook = $derived(data.post.slug === "trying-to-parallelize-myself");
     const hasSections = $derived(data.post.headings.length > 0);
-    const showSectionsDisclosure = $derived(isNotebook && hasSections && !desktopContents.current);
+    const showSectionsDisclosure = $derived(hasSections && !desktopContents.current);
 </script>
 
 <svelte:head>
@@ -18,14 +17,7 @@
     {/if}
 </svelte:head>
 
-{#snippet postMetadata()}
-    <div class="article-meta text-sm text-zinc-400">
-        <time datetime={data.post.date}>{formatPostDate(data.post.date)}</time>
-        <span>{data.post.readingMinutes} min read</span>
-    </div>
-{/snippet}
-
-<article class="mt-10" class:notebook={isNotebook}>
+<article class="blog-article mt-10">
     <div class="article-navigation">
         <a href="/blog" target="_blank" rel="noopener noreferrer" class="text-sm">← All posts</a>
         {#if showSectionsDisclosure}
@@ -37,18 +29,14 @@
             </details>
         {/if}
     </div>
-    <header class="mt-6 border-b border-white/10 pb-6">
-        {#if !isNotebook}
-            {@render postMetadata()}
-        {/if}
-        <h1 class="mt-3 text-3xl font-bold leading-tight tracking-tight break-words sm:text-4xl">
-            {data.post.title}
-        </h1>
-        {#if isNotebook}
-            {@render postMetadata()}
-        {/if}
+    <header class="article-header mt-6">
+        <h1>{data.post.title}</h1>
+        <div class="article-meta text-zinc-400">
+            <time datetime={data.post.date}>{formatPostDate(data.post.date)}</time>
+            <span>{data.post.readingMinutes} min read</span>
+        </div>
         {#if data.post.excerpt}
-            <p class="mt-4 leading-7 text-zinc-400">{data.post.excerpt}</p>
+            <p class="text-zinc-400">{data.post.excerpt}</p>
         {/if}
     </header>
     <div class="article-body">
@@ -66,73 +54,53 @@
 </article>
 
 <style>
-    .article-body {
-        position: relative;
-        margin-top: 2rem;
-    }
-
-    .contents-slot {
-        margin-bottom: 2rem;
-    }
-
-    .blog-prose :global([id]) {
-        scroll-margin-top: 2rem;
-    }
-
-    .article-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem 0.75rem;
-    }
-
-    .notebook {
-        --notebook-rule: #343434;
-        --notebook-panel: #121212;
+    .blog-article {
+        --article-rule: #343434;
+        --article-panel: #121212;
 
         max-width: 45rem;
         margin-inline: auto;
     }
 
-    .notebook .article-navigation > a,
-    .notebook .blog-prose :global(a) {
+    .article-navigation > a,
+    .blog-prose :global(a) {
         color: var(--color-zinc-200);
         text-decoration: underline;
         text-decoration-color: var(--color-zinc-500);
         text-underline-offset: 0.2em;
     }
 
-    .notebook .article-navigation > a:hover,
-    .notebook .blog-prose :global(a:hover) {
+    .article-navigation > a:hover,
+    .blog-prose :global(a:hover) {
         color: white;
         text-decoration-color: currentColor;
     }
 
-    .notebook header {
-        border: 0;
-        padding-bottom: 0;
-    }
-
-    .notebook h1 {
-        margin-top: 0;
+    .article-header h1 {
         font-size: clamp(1.875rem, 5vw, 2.25rem);
         font-weight: 600;
         line-height: 1.15;
+        letter-spacing: -0.025em;
+        overflow-wrap: anywhere;
         text-wrap: balance;
     }
 
-    .notebook .article-meta {
+    .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
         margin-top: 0.875rem;
         font-family: var(--font-mono);
         font-size: 0.75rem;
     }
 
-    .notebook header > p {
+    .article-header > p {
         margin-top: 0.875rem;
         line-height: 1.6;
         text-wrap: pretty;
     }
 
-    .notebook .article-navigation {
+    .article-navigation {
         display: flex;
         align-items: center;
         gap: 1rem;
@@ -163,26 +131,42 @@
         inline-size: max-content;
         max-inline-size: min(14rem, calc(100vw - 8rem));
         padding: 0.25rem;
-        border: 1px solid var(--notebook-rule);
+        border: 1px solid var(--article-rule);
         border-radius: 0.375rem;
-        background: var(--notebook-panel);
+        background: var(--article-panel);
     }
 
-    .notebook .contents-slot :global(a:hover),
-    .notebook .contents-slot :global(a[aria-current="location"]) {
+    .article-body {
+        position: relative;
+        margin-top: 2rem;
+    }
+
+    .contents-slot {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -16rem;
+        width: 14rem;
+    }
+
+    .contents-slot :global(a:hover),
+    .contents-slot :global(a[aria-current="location"]) {
         border-left-color: var(--color-zinc-400);
     }
 
-    .notebook .blog-prose {
+    .blog-prose {
         color: var(--color-zinc-300);
         line-height: 1.75;
     }
 
-    .notebook .blog-prose :global(p) {
+    .blog-prose :global([id]) {
+        scroll-margin-top: 2rem;
+    }
+
+    .blog-prose :global(p) {
         text-wrap: pretty;
     }
 
-    .notebook .blog-prose :global(h2) {
+    .blog-prose :global(h2) {
         margin-top: 2.75rem;
         margin-bottom: 0.75rem;
         font-size: 1.375rem;
@@ -191,46 +175,35 @@
         text-wrap: balance;
     }
 
-    .notebook .blog-prose :global(pre) {
-        border: 1px solid var(--notebook-rule);
+    .blog-prose :global(pre) {
+        border: 1px solid var(--article-rule);
         border-radius: 0.375rem;
-        background: var(--notebook-panel);
+        background: var(--article-panel);
     }
 
-    .notebook .blog-prose :global(figure) {
+    .blog-prose :global(figure) {
         max-width: 600px;
         margin: 1.75rem auto;
     }
 
-    .notebook .blog-prose :global(figure > a) {
+    .blog-prose :global(figure > a) {
         display: block;
     }
 
-    .notebook .blog-prose :global(figure > a:focus-visible) {
+    .blog-prose :global(figure > a:focus-visible) {
         border-radius: 0.5rem;
     }
 
-    .notebook .blog-prose :global(figure img) {
+    .blog-prose :global(figure img) {
         width: 100%;
         margin: 0;
-        border: 1px solid var(--notebook-rule);
+        border: 1px solid var(--article-rule);
         border-radius: 0.5rem;
     }
 
-    .notebook .blog-prose :global(figcaption) {
+    .blog-prose :global(figcaption) {
         margin: 0.75rem 0 0;
         color: var(--color-zinc-400);
         font: 0.75rem/1.65 var(--font-mono);
-    }
-
-    @media (min-width: 1280px) {
-        .contents-slot {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: -16rem;
-            width: 14rem;
-            margin-bottom: 0;
-        }
     }
 </style>
