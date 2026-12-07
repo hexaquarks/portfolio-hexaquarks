@@ -1,7 +1,6 @@
 <script lang="ts">
     import { MediaQuery } from "svelte/reactivity";
     import { formatPostDate } from "$lib/blog-posts";
-    import ArticleComments from "$lib/components/ArticleComments.svelte";
     import ArticleFooter from "$lib/components/ArticleFooter.svelte";
     import ArticleContents from "$lib/components/ArticleContents.svelte";
     import type { PageProps } from "./$types";
@@ -57,7 +56,6 @@
 
 {#key data.post.slug}
     <ArticleFooter title={data.post.title} />
-    <ArticleComments slug={data.post.slug} />
 {/key}
 
 <style>
