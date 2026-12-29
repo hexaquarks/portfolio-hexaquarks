@@ -1,7 +1,7 @@
 ---
 title: didakt
 in_development: true
-excerpt: A terminal reader for research papers with notes and AI answers that cite pages.
+excerpt: A terminal app for reading research papers, taking notes, and asking AI about tricky passages.
 tags: [Rust, Ratatui, AI Engineering]
 cover: /gifs/didakt-demo.png
 cover_fit: contain
