@@ -1,7 +1,7 @@
 ---
 title: didakt
 in_development: true
-excerpt: A terminal app for reading research papers, taking notes, and asking AI about tricky passages.
+excerpt: Read research papers and take notes in your terminal. If you get stuck on an equation, you can ask AI to walk you through it without leaving the paper.
 tags: [Rust, Ratatui, AI Engineering]
 cover: /gifs/didakt-demo.png
 cover_fit: contain
