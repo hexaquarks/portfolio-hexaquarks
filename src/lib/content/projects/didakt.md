@@ -6,5 +6,6 @@ tags: [Rust, Ratatui, AI Engineering]
 cover: /gifs/didakt-demo.png
 cover_fit: contain
 repo: https://github.com/hexaquarks/didakt
+site: https://didakt.vercel.app/
 date: "2026-11-28"
 ---
