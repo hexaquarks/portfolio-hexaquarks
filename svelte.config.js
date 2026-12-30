@@ -16,7 +16,6 @@ export default {
         }),
     ],
     kit: {
-        // Zero config adapter for verceZero config adapter for vercel
         adapter: adapter(),
     }
 };
