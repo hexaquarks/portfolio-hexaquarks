@@ -4,20 +4,26 @@ import { test } from "node:test";
 import matter from "gray-matter";
 import { compareProjects } from "../src/lib/project-order.ts";
 
-test("Tripstree and Texo are pinned in that order, followed by Didakt and Neuropo", () => {
-    const projects = ["neuropo", "didakt", "texo", "tripstree"].map((slug) => {
+test("Tripstree and Texo are pinned in that order, followed by Outlate, Didakt and Neuropo", () => {
+    const projects = ["neuropo", "didakt", "outlate", "texo", "tripstree"].map((slug) => {
         const path = new URL(`../src/lib/content/projects/${slug}.md`, import.meta.url);
         const content = readFileSync(path, "utf8");
 
         return matter(content).data;
     });
 
-    const [tripstree, texo, didakt, neuropo] = projects.sort(compareProjects);
+    const [tripstree, texo, outlate, didakt, neuropo] = projects.sort(compareProjects);
 
     assert.equal(tripstree.title, "tripstree");
     assert.equal(tripstree.pinned, true);
     assert.equal(texo.title, "texo");
     assert.equal(texo.pinned, true);
+
+    assert.equal(outlate.title, "outlate");
+    assert.notEqual(outlate.pinned, true);
+    assert.equal(outlate.site, "https://outlate.ca/");
+    assert.equal(outlate.repo, undefined);
+
     assert.equal(didakt.title, "didakt");
     assert.equal(didakt.in_development, true);
     assert.equal(neuropo.title, "neuropo");
