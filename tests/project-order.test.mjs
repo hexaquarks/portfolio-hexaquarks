@@ -4,7 +4,7 @@ import { test } from "node:test";
 import matter from "gray-matter";
 import { compareProjects } from "../src/lib/project-order.ts";
 
-test("Tripstree and Texo are pinned in that order, followed by Outlate, Didakt and Neuropo", () => {
+test("Didakt and Tripstree are pinned above Outlate, Neuropo and Texo", () => {
     const projects = ["neuropo", "didakt", "outlate", "texo", "tripstree"].map((slug) => {
         const path = new URL(`../src/lib/content/projects/${slug}.md`, import.meta.url);
         const content = readFileSync(path, "utf8");
@@ -12,22 +12,25 @@ test("Tripstree and Texo are pinned in that order, followed by Outlate, Didakt a
         return matter(content).data;
     });
 
-    const [tripstree, texo, outlate, didakt, neuropo] = projects.sort(compareProjects);
+    const [didakt, tripstree, outlate, neuropo, texo] = projects.sort(compareProjects);
+
+    assert.equal(didakt.title, "didakt");
+    assert.equal(didakt.pinned, true);
+    assert.equal(didakt.in_development, true);
 
     assert.equal(tripstree.title, "tripstree");
     assert.equal(tripstree.pinned, true);
-    assert.equal(texo.title, "texo");
-    assert.equal(texo.pinned, true);
 
     assert.equal(outlate.title, "outlate");
     assert.notEqual(outlate.pinned, true);
     assert.equal(outlate.site, "https://outlate.ca/");
     assert.equal(outlate.repo, undefined);
 
-    assert.equal(didakt.title, "didakt");
-    assert.equal(didakt.in_development, true);
     assert.equal(neuropo.title, "neuropo");
     assert.notEqual(neuropo.pinned, true);
+
+    assert.equal(texo.title, "texo");
+    assert.notEqual(texo.pinned, true);
 });
 
 test("pinned projects stay ahead of newer unpinned projects", () => {

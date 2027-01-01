@@ -1,7 +1,9 @@
 ---
 title: didakt
+pinned: true
+pin_order: 1
 in_development: true
-excerpt: Didakt is a terminal app for finding and reading research papers. It keeps notes alongside each PDF and includes an AI chat for discussing the paper.
+excerpt: Didakt lets readers search millions of research papers from the terminal, read PDFs, keep notes alongside each paper, and discuss it with an AI assistant.
 tags: [Rust, Ratatui, AI Engineering]
 cover: /gifs/didakt-demo.png
 cover_fit: contain
