@@ -1,6 +1,6 @@
 ---
 title: outlate
-excerpt: A guide to Montréal dance nights with AI-powered search, DJ lineups and a venue map.
+excerpt: A guide to Montreal dance nights with AI-powered search, DJ lineups and a venue map.
 tags: [SvelteKit, TypeScript, PostgreSQL, AI Engineering]
 cover: /gifs/outlate.webp
 site: https://outlate.ca/
